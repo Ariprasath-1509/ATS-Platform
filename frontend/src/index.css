@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    @apply min-h-full bg-slate-50 text-slate-900 antialiased;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+}

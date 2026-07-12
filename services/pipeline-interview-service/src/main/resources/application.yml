@@ -1,0 +1,48 @@
+server:
+  port: ${PIPELINE_INTERVIEW_SERVICE_PORT:8093}
+
+spring:
+  application:
+    name: pipeline-interview-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${PIPELINE_INTERVIEW_DB_NAME:pipeline_interview_db}
+    username: ${PIPELINE_INTERVIEW_DB_USERNAME:pipeline_interview_app}
+    password: ${PIPELINE_INTERVIEW_DB_PASSWORD:pipeline_interview_app}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    user: ${DB_ADMIN_USER:meridian}
+    password: ${DB_ADMIN_PASSWORD:meridian}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${PIPELINE_INTERVIEW_DB_NAME:pipeline_interview_db}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/meridian}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: pipeline-interview-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    ip-address: ${EUREKA_INSTANCE_IP:127.0.0.1}
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

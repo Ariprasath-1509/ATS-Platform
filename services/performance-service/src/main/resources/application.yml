@@ -1,0 +1,38 @@
+server:
+  port: ${PERFORMANCE_SERVICE_PORT:8100}
+
+spring:
+  application:
+    name: performance-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${PERFORMANCE_DB_NAME:performance_db}
+    username: ${PERFORMANCE_DB_USERNAME:performance_app}
+    password: ${PERFORMANCE_DB_PASSWORD:performance_app}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    user: ${DB_ADMIN_USER:meridian}
+    password: ${DB_ADMIN_PASSWORD:meridian}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${PERFORMANCE_DB_NAME:performance_db}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/meridian}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    ip-address: ${EUREKA_INSTANCE_IP:127.0.0.1}
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,126 @@
+{
+  "realm": "meridian",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 28800,
+  "attributes": {
+    "userProfileEnabled": "true"
+  },
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]}},{\"name\":\"email\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]}},{\"name\":\"firstName\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]}},{\"name\":\"lastName\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]}},{\"name\":\"organization_id\",\"displayName\":\"Organization ID\",\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]}}]}"
+          ]
+        }
+      }
+    ]
+  },
+  "roles": {
+    "realm": [
+      { "name": "HR_ADMIN", "description": "HR administrator" },
+      { "name": "RECRUITER", "description": "Recruiter" },
+      { "name": "HIRING_MANAGER", "description": "Hiring manager" },
+      { "name": "CHRO", "description": "Chief HR officer" },
+      { "name": "SALES_HEAD", "description": "Sales head" },
+      { "name": "BU_HEAD", "description": "Business unit head" },
+      { "name": "BD_MANAGER", "description": "Business development manager" },
+      { "name": "BDE", "description": "Business development executive" },
+      { "name": "RC_MANAGER", "description": "Recruitment center manager" },
+      { "name": "RC_LEAD", "description": "Recruitment center lead" },
+      { "name": "MENTOR", "description": "HTD mentor" },
+      { "name": "ASSOCIATE", "description": "Deployed associate" },
+      { "name": "CLIENT", "description": "Client-company user" },
+      { "name": "SYS_ADMIN", "description": "System administrator" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "meridian-frontend",
+      "name": "Meridian Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:3000/*"],
+      "webOrigins": ["http://localhost:3000"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "organization-id-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "organization_id",
+            "claim.name": "org_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "client-id-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "client_id",
+            "claim.name": "client_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "meridian-identity-admin",
+      "name": "Identity Service (Keycloak Admin API client)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "identity-admin-secret-dev",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "sysadmin@meridian.local",
+      "email": "sysadmin@meridian.local",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "System",
+      "lastName": "Admin",
+      "credentials": [
+        { "type": "password", "value": "SysAdmin@123", "temporary": false }
+      ],
+      "realmRoles": ["SYS_ADMIN"]
+    },
+    {
+      "username": "service-account-meridian-identity-admin",
+      "enabled": true,
+      "serviceAccountClientId": "meridian-identity-admin",
+      "clientRoles": {
+        "realm-management": ["manage-users", "view-users", "query-users", "view-realm"]
+      }
+    }
+  ]
+}

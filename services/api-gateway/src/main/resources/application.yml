@@ -1,0 +1,79 @@
+server:
+  port: ${API_GATEWAY_PORT:8085}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: identity-service-route
+          uri: lb://identity-service
+          predicates:
+            - Path=/api/identity/**
+        - id: client-demand-service-route
+          uri: lb://client-demand-service
+          predicates:
+            - Path=/api/demand/**
+        - id: candidate-sourcing-service-route
+          uri: lb://candidate-sourcing-service
+          predicates:
+            - Path=/api/sourcing/**
+        - id: pipeline-interview-service-route
+          uri: lb://pipeline-interview-service
+          predicates:
+            - Path=/api/pipeline/**
+        - id: offer-bgv-service-route
+          uri: lb://offer-bgv-service
+          predicates:
+            - Path=/api/offer/**
+        - id: htd-service-route
+          uri: lb://htd-service
+          predicates:
+            - Path=/api/htd/**
+        - id: notification-service-route
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**
+        - id: search-service-route
+          uri: lb://search-service
+          predicates:
+            - Path=/api/search/**
+        - id: analytics-service-route
+          uri: lb://analytics-service
+          predicates:
+            - Path=/api/analytics/**
+        - id: deployment-service-route
+          uri: lb://deployment-service
+          predicates:
+            - Path=/api/deployment/**
+        - id: performance-service-route
+          uri: lb://performance-service
+          predicates:
+            - Path=/api/performance/**
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/meridian}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    # Pinned rather than resolved: on this machine, Java's hostname/interface
+    # resolution has drifted out of sync with the actual active interface
+    # mid-session before (registering an IP other services then can't reach).
+    # Everything here runs on one box, so loopback is always correct.
+    ip-address: ${EUREKA_INSTANCE_IP:127.0.0.1}
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

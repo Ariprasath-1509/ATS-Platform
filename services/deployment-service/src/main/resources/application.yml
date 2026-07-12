@@ -1,0 +1,45 @@
+server:
+  port: ${DEPLOYMENT_SERVICE_PORT:8099}
+
+spring:
+  application:
+    name: deployment-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DEPLOYMENT_DB_NAME:deployment_db}
+    username: ${DEPLOYMENT_DB_USERNAME:deployment_app}
+    password: ${DEPLOYMENT_DB_PASSWORD:deployment_app}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    user: ${DB_ADMIN_USER:meridian}
+    password: ${DB_ADMIN_PASSWORD:meridian}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DEPLOYMENT_DB_NAME:deployment_db}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/meridian}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: deployment-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    ip-address: ${EUREKA_INSTANCE_IP:127.0.0.1}
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,56 @@
+server:
+  port: ${IDENTITY_SERVICE_PORT:8090}
+
+spring:
+  application:
+    name: identity-service
+  datasource:
+    # Runtime app connection: the non-superuser identity_app role, so the
+    # tenant_isolation_app_users RLS policy actually applies to every query
+    # Hibernate issues. Never point this at the superuser bootstrap role.
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${IDENTITY_DB_NAME:identity_db}
+    username: ${IDENTITY_DB_USERNAME:identity_app}
+    password: ${IDENTITY_DB_PASSWORD:identity_app}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    # Migrations need owner privileges (CREATE TABLE, ENABLE/FORCE RLS, and
+    # the GRANT in V2) that identity_app deliberately does not have, so
+    # Flyway connects as the bootstrap role instead of spring.datasource.*.
+    user: ${DB_ADMIN_USER:meridian}
+    password: ${DB_ADMIN_PASSWORD:meridian}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${IDENTITY_DB_NAME:identity_db}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/meridian}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    ip-address: ${EUREKA_INSTANCE_IP:127.0.0.1}
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+keycloak:
+  admin:
+    server-url: ${KEYCLOAK_ADMIN_URL:http://localhost:8080}
+    realm: ${KEYCLOAK_REALM:meridian}
+    client-id: ${KEYCLOAK_IDENTITY_ADMIN_CLIENT_ID:meridian-identity-admin}
+    client-secret: ${KEYCLOAK_IDENTITY_ADMIN_SECRET:identity-admin-secret-dev}
